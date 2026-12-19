@@ -1,0 +1,21 @@
+<navigation-bar title="研究赛道" back="{{true}}" color="#173842" background="#ffffff" />
+<view class="intro">
+  <image class="intro-image" src="/assets/research-serum.jpg" mode="aspectFill" aria-label="实验室精华液图像" />
+  <view class="intro-content"><view class="eyebrow">RESEARCH AREAS</view><view class="title">研究方向</view><view class="subtitle">按科学研究方向查找相关活性成分。</view></view>
+</view>
+<view wx:if="{{error}}" class="error">{{error}}</view>
+<view class="catalog">
+  <view class="catalog-heading"><text>{{categories.length}} 个研究赛道</text><text>点击展开</text></view>
+  <view wx:for="{{categories}}" wx:key="_id" wx:for-item="track" class="category">
+    <view class="head {{expanded === track.name ? 'expanded' : ''}}" data-track="{{track.name}}" bindtap="toggle" hover-class="head-hover">
+      <view><view class="track-name">{{track.name}}</view><view class="count">{{track.children.length}} 个一级方向</view></view><text class="expand">{{expanded === track.name ? '−' : '+'}}</text>
+    </view>
+    <view wx:if="{{expanded === track.name}}" class="children">
+      <view class="all" data-track="{{track.name}}" bindtap="browse">查看此赛道全部分子 <text>↗</text></view>
+      <view wx:for="{{track.children}}" wx:for-item="first" wx:key="name" class="first">
+        <view class="first-title" data-track="{{track.name}}" data-first="{{first.name}}" bindtap="browse">{{first.name}} <text>↗</text></view>
+        <view class="tags"><view wx:for="{{first.children}}" wx:for-item="second" wx:key="*this" class="tag" data-track="{{track.name}}" data-first="{{first.name}}" data-second="{{second}}" bindtap="browse">{{second}}</view></view>
+      </view>
+    </view>
+  </view>
+</view>

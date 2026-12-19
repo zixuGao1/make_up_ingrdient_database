@@ -1,0 +1,7 @@
+{"_id": "track-0", "name": "美白提亮", "children": [{"name": "黑色素调控", "children": ["色素沉着", "黑色素生成"]}, {"name": "皮肤更新", "children": ["角质更新"]}]}
+{"_id": "track-1", "name": "屏障修护", "children": [{"name": "皮肤屏障", "children": ["屏障功能"]}, {"name": "皮肤脂质", "children": ["脂质屏障"]}]}
+{"_id": "track-2", "name": "抗衰老", "children": [{"name": "光老化", "children": ["皮肤更新"]}, {"name": "细胞外基质", "children": ["胶原蛋白"]}, {"name": "氧化应激", "children": ["抗氧化"]}]}
+{"_id": "track-3", "name": "控油祛痘", "children": [{"name": "皮脂与痘痘", "children": ["痘痘相关研究"]}]}
+{"_id": "track-4", "name": "保湿", "children": [{"name": "水分调节", "children": ["保湿功能"]}]}
+{"_id": "track-5", "name": "舒缓抗炎", "children": [{"name": "炎症调节", "children": ["舒缓研究"]}]}
+{"_id": "track-6", "name": "防晒光防护", "children": [{"name": "紫外线防护", "children": ["紫外线过滤"]}]}

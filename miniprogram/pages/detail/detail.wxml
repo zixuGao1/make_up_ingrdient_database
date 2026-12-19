@@ -1,0 +1,65 @@
+<navigation-bar title="分子档案" back="{{true}}" color="#0f425d" background="#ffffff" />
+<view wx:if="{{loading}}" class="state">正在加载…</view>
+<view wx:elif="{{error}}" class="state">{{error}}</view>
+<view wx:elif="{{item}}" class="detail">
+  <view class="header">
+    <view class="header-picture">
+      <image class="header-image" src="/assets/hero-blue-texture.jpg" mode="aspectFill" />
+      <view class="header-picture-shade"></view>
+    </view>
+    <view class="header-card">
+      <view class="header-top">
+        <view class="status {{item.reviewStatus === '待核实' ? 'pending' : ''}}"><view class="status-dot"></view>{{item.reviewStatus}}</view>
+        <view class="stage-badge">{{item.stage}}</view>
+      </view>
+      <view class="title">{{item.name}}</view>
+      <view class="english">{{item.english}}</view>
+      <view class="identity">
+        <view class="identity-cell"><view class="label">分子式</view><text class="formula" selectable="{{true}}">{{item.formula || '暂无 / 不适用'}}</text></view>
+        <view class="identity-cell"><view class="label">CAS 号</view><text class="formula" selectable="{{true}}">{{item.cas || '暂无数据'}}</text></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="content">
+    <view class="section">
+      <view class="heading">主要功效</view>
+      <view class="body highlight">{{item.efficacy || '暂无已核实资料'}}</view>
+      <view class="direction"><view class="subheading">研究方向</view><view wx:for="{{item.classifications}}" wx:key="level2" class="path"><view class="pill">{{item.track}}</view><view class="path-label">{{item.level1}} › {{item.level2}}</view></view></view>
+    </view>
+
+    <view class="section">
+      <view class="heading">分子与化学属性</view>
+      <view wx:if="{{item.aliases.length}}" class="field"><text class="field-label">别名</text><view class="field-value"><view wx:for="{{item.aliases}}" wx:for-item="alias" wx:key="*this">{{alias}}</view></view></view>
+      <view class="field"><text class="field-label">INCI 名称（待复核）</text><text class="field-value" selectable>{{item.inci || '暂无数据'}}</text></view>
+      <view class="field chemical"><text class="field-label">化学属性</text><text class="field-value" selectable>{{item.chemical || '暂无数据'}}</text></view>
+    </view>
+
+    <view class="section">
+      <view class="heading">作用原理</view>
+      <view class="body">{{item.mechanism || '暂无已核实资料'}}</view>
+    </view>
+
+    <view class="section delivery">
+      <view class="heading">皮肤吸收与递送考虑</view>
+      <view class="body">{{item.delivery || '暂无已核实资料'}}</view>
+    </view>
+
+    <view class="section">
+      <view class="heading">相关产品与应用</view>
+      <view class="application"><text>应用阶段</text><text class="pill">{{item.stage}}</text></view>
+      <view wx:if="{{!item.products.length}}" class="empty">暂无已核实产品</view>
+      <view wx:for="{{item.products}}" wx:key="name" class="source" data-url="{{item.url}}" bindtap="copyLink" hover-class="source-hover"><view class="source-main"><view><view class="source-title">{{item.name}}</view><view class="muted">{{item.brand}} · {{item.application}}</view></view><text class="link-arrow">↗</text></view></view>
+    </view>
+
+    <view class="section evidence">
+      <view class="heading">科研证据与资料来源</view>
+      <view wx:if="{{!item.sources.length}}" class="empty">暂无资料来源</view>
+      <view wx:for="{{item.sources}}" wx:key="url" class="source" data-url="{{item.url}}" bindtap="copyLink" hover-class="source-hover">
+        <view class="source-main"><view><view class="source-kind">{{item.kind}}</view><view class="source-title">{{item.title}}</view></view><text class="link-arrow">↗</text></view>
+        <view class="muted">点击复制来源链接</view>
+      </view>
+      <view class="updated">更新于 {{item.updatedAt}}</view>
+    </view>
+  </view>
+</view>

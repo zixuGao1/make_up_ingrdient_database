@@ -1,28 +1,113 @@
-<!--index.wxml-->
-<navigation-bar title="Weixin" back="{{false}}" color="black" background="#FFF"></navigation-bar>
-<scroll-view class="scrollarea" scroll-y type="list">
-  <view class="container">
-    <view class="userinfo">
-      <block wx:if="{{canIUseNicknameComp && !hasUserInfo}}">
-        <button class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
-          <image class="avatar" src="{{userInfo.avatarUrl}}"></image>
-        </button>
-        <view class="nickname-wrapper">
-          <text class="nickname-label">昵称</text>
-          <input type="nickname" class="nickname-input" placeholder="请输入昵称" bind:change="onInputChange" />
-        </view>
-      </block>
-      <block wx:elif="{{!hasUserInfo}}">
-        <button wx:if="{{canIUseGetUserProfile}}" bindtap="getUserProfile"> 获取头像昵称 </button>
-        <view wx:else> 请使用2.10.4及以上版本基础库 </view>
-      </block>
-      <block wx:else>
-        <image bindtap="bindViewTap" class="userinfo-avatar" src="{{userInfo.avatarUrl}}" mode="cover"></image>
-        <text class="userinfo-nickname">{{userInfo.nickName}}</text>
-      </block>
+<navigation-bar title="成分研究数据库" back="{{false}}" color="#0f425d" background="#ffffff" />
+<view class="hero">
+  <swiper class="hero-gallery" autoplay="{{true}}" circular="{{true}}" interval="{{4500}}" duration="{{650}}" indicator-dots="{{true}}" indicator-color="rgba(15,66,93,.25)" indicator-active-color="#0f425d">
+    <swiper-item><image class="hero-image" src="/assets/hero-blue-portrait.jpg" mode="aspectFill" aria-label="真人使用护肤精华液的侧脸摄影" /></swiper-item>
+    <swiper-item><image class="hero-image" src="/assets/hero-blue-serum.jpg" mode="aspectFill" aria-label="透明玻璃滴管和精华液" /></swiper-item>
+    <swiper-item><image class="hero-image" src="/assets/hero-blue-lab.jpg" mode="aspectFill" aria-label="护肤成分研究与实验室玻璃器皿" /></swiper-item>
+    <swiper-item><image class="hero-image" src="/assets/hero-blue-texture.jpg" mode="aspectFill" aria-label="透明凝胶和精华液水滴特写" /></swiper-item>
+    <swiper-item><image class="hero-image" src="/assets/hero-blue-botanical.jpg" mode="aspectFill" aria-label="积雪草叶片与透明实验瓶" /></swiper-item>
+  </swiper>
+  <view class="hero-shade"></view>
+  <view class="hero-content">
+    <image class="brand-logo" src="/assets/yxa-logo.png" mode="aspectFit" aria-label="YXA 品牌标识" />
+    <view class="hero-label">INGREDIENT INDEX</view>
+    <view class="hero-title">成分索引</view>
+    <view class="hero-subtitle">探索活性分子、作用机制<br/>及科研证据。</view>
+    <view class="hero-link" bindtap="openCategories" hover-class="pressed">浏览研究赛道 <text>↗</text></view>
+  </view>
+</view>
+
+<view class="workspace">
+  <view class="archive-shell">
+    <view class="archive-heading">
+      <image class="archive-image" src="/assets/hero-blue-texture.jpg" mode="aspectFill" />
+      <view class="archive-shade"></view>
+      <view class="archive-heading-content">
+        <view class="section-title">分子档案</view>
+        <view class="count"><view class="database-dot"></view>{{cloud ? '云数据库' : '本地数据库'}}</view>
+      </view>
     </view>
-    <view class="usermotto">
-      <text class="user-motto">{{motto}}</text>
+    <view class="archive-body">
+      <view class="filter-panel">
+        <view class="search">
+          <view class="search-icon"></view>
+          <input placeholder="搜索分子名称、功效、CAS 号" placeholder-class="placeholder" value="{{query.q}}" bindinput="search" confirm-type="search" />
+          <view class="clear" wx:if="{{query.q}}" bindtap="clearSearch" aria-role="button" aria-label="清除搜索">×</view>
+        </view>
+        <view class="filter-bar">
+          <view class="filter-action" bindtap="toggleFilters" aria-role="button">
+            <view class="filter-icon"><view></view><view></view><view></view></view>
+            <text>筛选条件</text><text class="chevron {{filtersOpen ? 'up' : ''}}"></text>
+          </view>
+          <view class="reset" bindtap="reset" aria-role="button">重置全部</view>
+        </view>
+        <view wx:if="{{filtersOpen}}" class="filters">
+          <view class="filter-group">
+            <view class="filter-label">研究赛道</view>
+            <view class="filter-options">
+              <view wx:for="{{tracks}}" wx:key="*this" class="filter-chip {{trackIndex === index ? 'selected' : ''}}" data-index="{{index}}" bindtap="pickTrack" aria-role="button">{{index === 0 ? '全部' : item}}</view>
+            </view>
+          </view>
+          <view wx:if="{{query.track}}" class="filter-group">
+            <view class="filter-label">一级研究方向</view>
+            <view class="filter-options">
+              <view wx:for="{{firsts}}" wx:key="*this" class="filter-chip {{firstIndex === index ? 'selected' : ''}}" data-index="{{index}}" bindtap="pickFirst" aria-role="button">{{index === 0 ? '全部' : item}}</view>
+            </view>
+          </view>
+          <view wx:if="{{query.level1}}" class="filter-group">
+            <view class="filter-label">二级研究方向</view>
+            <view class="filter-options">
+              <view wx:for="{{seconds}}" wx:key="*this" class="filter-chip {{secondIndex === index ? 'selected' : ''}}" data-index="{{index}}" bindtap="pickSecond" aria-role="button">{{index === 0 ? '全部' : item}}</view>
+            </view>
+          </view>
+          <view class="filter-group">
+            <view class="filter-label">应用阶段</view>
+            <view class="filter-options">
+              <view wx:for="{{stages}}" wx:key="*this" class="filter-chip {{stageIndex === index ? 'selected' : ''}}" data-index="{{index}}" bindtap="pickStage" aria-role="button">{{index === 0 ? '全部' : item}}</view>
+            </view>
+          </view>
+        </view>
+        <view wx:elif="{{query.track || query.stage}}" class="active-filters">
+          <text wx:if="{{query.track}}">{{query.track}}</text><text wx:if="{{query.level1}}">{{query.level1}}</text><text wx:if="{{query.level2}}">{{query.level2}}</text><text wx:if="{{query.stage}}">{{query.stage}}</text>
+        </view>
+      </view>
+
+      <view class="results-heading">
+        <view class="result-count">{{loading ? '正在查询…' : '筛选结果'}} <text wx:if="{{!loading}}" class="result-number">{{total}}</text><text wx:if="{{!loading}}" class="result-unit"> 条</text></view>
+        <view class="view-control"><view class="view-button {{viewMode === 'table' ? 'active' : ''}}" data-mode="table" bindtap="setView">表格</view><view class="view-button {{viewMode === 'list' ? 'active' : ''}}" data-mode="list" bindtap="setView">概览</view></view>
+      </view>
+
+      <view class="results {{viewMode === 'list' ? 'card-results' : ''}}">
+        <scroll-view wx:if="{{viewMode === 'table'}}" scroll-x class="table-scroll">
+          <view class="table-inner">
+            <view class="row table-head"><view class="name">分子名称</view><view class="track">研究赛道</view><view class="stage">应用阶段</view><view class="review">资料状态</view><view class="arrow"></view></view>
+            <view class="row entry" wx:for="{{items}}" wx:key="_id" data-id="{{item._id}}" bindtap="openDetail" hover-class="row-hover">
+              <view class="name"><view class="cn">{{item.name}}</view><view class="en">{{item.english}}</view></view>
+              <view class="track"><view wx:for="{{item.classifications}}" wx:for-item="path" wx:key="level2" class="tag">{{path.track}}</view></view>
+              <view class="stage">{{item.stage}}</view><view class="review {{item.reviewStatus === '待核实' ? 'pending' : ''}}"><view class="status-dot"></view>{{item.reviewStatus}}</view><view class="arrow">↗</view>
+            </view>
+          </view>
+        </scroll-view>
+        <view wx:else class="list">
+          <view wx:for="{{items}}" wx:key="_id" class="record" data-id="{{item._id}}" bindtap="openDetail" hover-class="row-hover">
+            <view class="record-content">
+              <view class="record-main">
+                <view class="record-name"><view class="cn">{{item.name}}</view><view class="en">{{item.english}}</view></view>
+                <text class="record-arrow">↗</text>
+              </view>
+              <view class="record-efficacy">{{item.efficacy || '功效资料待补充'}}</view>
+              <view class="record-tracks"><view wx:for="{{item.classifications}}" wx:for-item="path" wx:key="level2" class="tag">{{path.track}}</view></view>
+              <view class="record-footer"><view class="record-stage">{{item.stage}}</view><view class="record-review {{item.reviewStatus === '待核实' ? 'pending' : ''}}"><view class="status-dot"></view>{{item.reviewStatus}}</view></view>
+            </view>
+          </view>
+        </view>
+        <view wx:if="{{loading}}" class="message">正在查询…</view>
+        <view wx:elif="{{error}}" class="message">{{error}} <text class="reset" bindtap="retry">重试</text></view>
+        <view wx:elif="{{!items.length}}" class="message">未找到匹配成分，请调整筛选条件。</view>
+        <view wx:elif="{{items.length < total}}" class="more" bindtap="loadMore">加载更多 <text>{{items.length}} / {{total}}</text> ↓</view>
+        <view wx:else class="message">已显示全部 {{total}} 条记录</view>
+      </view>
+      <view class="footnote">文献初审表示已关联初步研究资料，点击分子查看资料来源。</view>
     </view>
   </view>
-</scroll-view>
+</view>
